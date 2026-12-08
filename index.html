@@ -12,11 +12,73 @@ body{ margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-ser
 
 /* ── TOPBAR ── */
 .topbar{ background:white; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 10px rgba(0,0,0,.05); position:sticky; top:0; z-index:50; width:100%; }
-.menuBtn{ background:none; border:none; font-size:26px; color:#111827; cursor:pointer; padding:0; width:30px; line-height:1; }
+.menuBtn{ background:none; border:none; font-size:26px; color:#111827; cursor:pointer; padding:0; width:40px; line-height:1; text-align:left; margin:0; }
 .topbar-titles{ display:flex; flex-direction:column; align-items:center; flex-grow:1; pointer-events:none; }
 .topbar-title{ font-size:19px; font-weight:900; margin:0; line-height:1.1; color:#111827; }
 .topbar-sub{ font-size:13px; color:#6b7280; font-weight:700; margin-top:2px; }
-.topbar-spacer{ width:30px; }
+
+/* ── CAMPANITA: quién no pasó su QR de entrada (+30 min de su horario) ── */
+.bell-btn{ position:relative; width:40px; height:40px; margin:0 -6px 0 0; padding:0; border:none; border-radius:12px; background:transparent; color:#374151; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .15s, color .15s; }
+.bell-btn:active{ background:#f3f4f6; transform:scale(.94); }
+.bell-btn svg{ width:25px; height:25px; transform-origin:50% 8%; }
+.bell-btn.con-alertas{ color:#111827; }
+.bell-btn.ring svg{ animation:bellRing .9s ease; }
+@keyframes bellRing{ 0%,100%{ transform:rotate(0); } 15%{ transform:rotate(16deg); } 30%{ transform:rotate(-14deg); } 45%{ transform:rotate(10deg); } 60%{ transform:rotate(-7deg); } 75%{ transform:rotate(3deg); } }
+.bell-badge{ position:absolute; top:1px; right:0; min-width:20px; height:20px; padding:0 5px; border-radius:999px; background:linear-gradient(180deg,#f43f5e,#dc2626); color:white; font-size:11px; font-weight:800; line-height:16px; text-align:center; border:2px solid white; box-shadow:0 3px 8px rgba(220,38,38,.38); font-variant-numeric:tabular-nums; display:none; }
+.bell-badge.show{ display:block; animation:badgePop .28s cubic-bezier(.3,1.6,.5,1); }
+@keyframes badgePop{ 0%{ transform:scale(.4); } 100%{ transform:scale(1); } }
+.bell-dot{ position:absolute; top:8px; right:8px; width:8px; height:8px; border-radius:50%; background:#9ca3af; border:2px solid white; display:none; }
+.bell-dot.show{ display:block; }
+
+#alertasBackdrop{ position:fixed; inset:0; background:rgba(15,23,42,.28); z-index:70; opacity:0; pointer-events:none; transition:opacity .18s; }
+#alertasBackdrop.open{ opacity:1; pointer-events:all; }
+#alertasPop{ position:fixed; top:68px; right:12px; width:min(390px, calc(100vw - 24px)); max-height:min(72vh, 600px); display:flex; flex-direction:column; background:white; border-radius:20px; z-index:80; box-shadow:0 28px 60px -16px rgba(15,23,42,.45), 0 0 0 1px rgba(15,23,42,.06); transform-origin:calc(100% - 26px) -6px; opacity:0; visibility:hidden; transform:translateY(-6px) scale(.97); transition:opacity .18s ease, transform .22s cubic-bezier(.2,.9,.25,1), visibility 0s .22s; }
+#alertasPop.open{ opacity:1; visibility:visible; transform:none; transition:opacity .18s ease, transform .22s cubic-bezier(.2,.9,.25,1), visibility 0s; }
+#alertasPop::before{ content:''; position:absolute; top:-6px; right:20px; width:13px; height:13px; background:white; transform:rotate(45deg); border-radius:3px 0 0 0; box-shadow:-1px -1px 0 rgba(15,23,42,.06); }
+.ap-head{ display:flex; align-items:center; gap:12px; padding:16px 16px 12px 18px; border-bottom:1px solid #f1f5f9; position:relative; }
+.ap-ico{ flex:none; width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:#fef2f2; color:#dc2626; }
+.ap-ico svg{ width:20px; height:20px; }
+.ap-ico.ok{ background:#f0fdf4; color:#16a34a; }
+.ap-titles{ flex:1; min-width:0; }
+.ap-title{ font-size:16px; font-weight:800; color:#0f172a; line-height:1.2; display:flex; align-items:center; gap:8px; }
+.ap-count{ font-size:12px; font-weight:800; color:#b91c1c; background:#fee2e2; border-radius:999px; padding:1px 8px; font-variant-numeric:tabular-nums; }
+.ap-sub{ font-size:12px; font-weight:600; color:#64748b; margin-top:2px; line-height:1.3; }
+.ap-close{ flex:none; width:32px; height:32px; margin:0; padding:0; border-radius:10px; background:#f1f5f9; color:#475569; font-size:15px; display:flex; align-items:center; justify-content:center; }
+.ap-close:active{ background:#e2e8f0; transform:scale(.94); }
+.ap-list{ overflow-y:auto; overscroll-behavior:contain; padding:6px 8px; flex:1; -webkit-overflow-scrolling:touch; }
+.ap-item{ display:flex; gap:12px; padding:12px 10px; border-radius:14px; align-items:center; }
+.ap-item + .ap-item{ border-top:1px solid #f1f5f9; }
+.ap-item.clic{ cursor:pointer; transition:background .12s; }
+.ap-item.clic:active{ background:#f8fafc; }
+.ap-chev{ flex:none; color:#cbd5e1; font-size:22px; font-weight:400; line-height:1; margin-left:-2px; }
+.ap-av{ flex:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; letter-spacing:.02em; }
+.ap-av.medio{ background:#fef3c7; color:#b45309; }
+.ap-av.alto { background:#fee2e2; color:#b91c1c; }
+.ap-body{ flex:1; min-width:0; }
+.ap-name{ font-size:14px; font-weight:800; color:#0f172a; line-height:1.25; word-break:break-word; }
+.ap-msg{ font-size:12.5px; font-weight:600; color:#64748b; margin-top:2px; line-height:1.35; }
+.ap-chips{ display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+.ap-chip{ display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:999px; background:#f1f5f9; color:#334155; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ap-chip svg{ width:12px; height:12px; }
+.ap-chip.medio{ background:#fef3c7; color:#92400e; }
+.ap-chip.alto { background:#fee2e2; color:#991b1b; }
+.ap-chip.suc  { background:#eef2ff; color:#3730a3; }
+.ap-chip.perm { background:#ecfeff; color:#155e75; }
+.ap-go{ width:auto; margin:8px 0 0; padding:6px 10px; font-size:12px; font-weight:800; border-radius:9px; background:#eff6ff; color:#1d4ed8; }
+.ap-go:active{ background:#dbeafe; transform:scale(.97); }
+.ap-empty{ text-align:center; padding:28px 22px 26px; }
+.ap-empty-ico{ width:56px; height:56px; border-radius:50%; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; background:#f0fdf4; color:#16a34a; }
+.ap-empty-ico svg{ width:28px; height:28px; }
+.ap-empty-ico.lock{ background:#fff7ed; color:#c2410c; }
+.ap-empty-t{ font-size:15px; font-weight:800; color:#0f172a; }
+.ap-empty-p{ font-size:13px; font-weight:600; color:#64748b; margin:6px auto 0; line-height:1.45; max-width:290px; }
+.ap-empty .ap-go{ margin-top:14px; padding:9px 14px; font-size:13px; }
+.ap-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px 10px 18px; border-top:1px solid #f1f5f9; font-size:12px; font-weight:600; color:#94a3b8; }
+.ap-refresh{ width:auto; margin:0; padding:7px 11px; font-size:12px; font-weight:800; border-radius:9px; background:#f1f5f9; color:#334155; display:inline-flex; align-items:center; gap:6px; }
+.ap-refresh:active{ background:#e2e8f0; transform:scale(.96); }
+.ap-refresh svg{ width:14px; height:14px; }
+.ap-refresh.girando svg{ animation:apSpin .8s linear infinite; }
+@keyframes apSpin{ to{ transform:rotate(360deg); } }
 
 /* ── SIDEBAR ── */
 #sidebarBackdrop{ position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:90; opacity:0; pointer-events:none; transition:opacity .2s; }
@@ -180,8 +242,35 @@ input[type="text"]:focus, input[type="date"]:focus, input[type="number"]:focus{ 
       <div class="topbar-title" id="topbarTitle">Registro QR</div>
       <div class="topbar-sub"  id="topbarSucursal"></div>
     </div>
-    <div class="topbar-spacer"></div>
+    <button class="bell-btn" id="bellBtn" onclick="toggleAlertas()" aria-label="Alertas de entrada" aria-haspopup="dialog" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+      <span class="bell-badge" id="bellBadge"></span>
+      <span class="bell-dot" id="bellDot"></span>
+    </button>
   </header>
+
+  <!-- Alertas: quién no pasó su QR de entrada y ya pasó la tolerancia de su horario (GET /api/qr/alertas) -->
+  <div id="alertasBackdrop" onclick="cerrarAlertas()"></div>
+  <div id="alertasPop" role="dialog" aria-modal="true" aria-labelledby="apTitle">
+    <div class="ap-head">
+      <div class="ap-ico" id="apIco">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <div class="ap-titles">
+        <div class="ap-title" id="apTitle">Sin marcar entrada <span class="ap-count" id="apCount" style="display:none;"></span></div>
+        <div class="ap-sub" id="apSub">Pasaron 30 min de su hora de entrada</div>
+      </div>
+      <button class="ap-close" onclick="cerrarAlertas()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="ap-list" id="apList"></div>
+    <div class="ap-foot">
+      <span id="apActualizado">—</span>
+      <button class="ap-refresh" id="apRefresh" onclick="cargarAlertas(true)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
+        Actualizar
+      </button>
+    </div>
+  </div>
 
   <div id="sidebarBackdrop" onclick="toggleSidebar()"></div>
   <nav id="sidebar">
@@ -300,6 +389,10 @@ var ALIAS             = '';
 var TOKEN             = '';
 // ¿RRHH tiene habilitado el Panel Hoy en alguna de mis sucursales? (Autorizaciones)
 var PANEL_HABILITADO  = false;
+// Cuáles (nombres): la campanita ofrece «Ver en Panel Hoy» solo para la gente de esas.
+var PANEL_SUCURSALES  = [];
+// Al venir de la campanita, el Panel Hoy se abre buscando a esa persona.
+var FILTRO_PANEL      = '';
 
 // Códigos de tareo (mismos que Tareo › Asistencia Diaria en el sistema)
 var TAREO_OPCIONES = [
@@ -391,6 +484,7 @@ function iniciarSesion() {
       SUCURSAL         = data.sucursalNombre;
       ALIAS            = data.alias || alias;
       TOKEN            = data.token || '';
+      PANEL_SUCURSALES = data.panelSucursales || [];
       marcarPanel(!!data.panelHabilitado);
       SUCURSALES_PARAM = (data.sucursalesNombres && data.sucursalesNombres.length > 1)
         ? data.sucursalesNombres.join('|')
@@ -406,6 +500,7 @@ function iniciarSesion() {
       document.getElementById('aliasInput').value = '';
 
       cargarEspejo();
+      iniciarAlertas();
     })
     .catch(function () {
       btn.textContent = 'Ingresar';
@@ -426,7 +521,10 @@ function salirSinPreguntar(mensaje) {
   ALIAS       = '';
   TOKEN       = '';
   PANEL_HABILITADO = false;
+  PANEL_SUCURSALES = [];
+  FILTRO_PANEL = '';
   PANEL_ROWS  = [];
+  detenerAlertas();
   document.getElementById('panelContainer').innerHTML = '';
   dbEspejo    = { byEid: {}, byDoc: {} };
   marcLocales = {};
@@ -616,6 +714,8 @@ function enviarAlServidor(valor, origen, obs, tipo, dupKey) {
   })
     .then(function (r) { return r.json(); })
     .then(function (data) {
+      // Ya marcó su ENTRADA: sale de la campanita al instante (el servidor lo confirma en la próxima consulta).
+      if (data.ok && tipo === 'Entrada') quitarAlertaDe(valor, origen);
       if (data.ok) {
         if (data.aviso) {
           // Quedó registrado, pero figura como cesado: se avisa al operador (lo ve RRHH en Tareo).
@@ -654,6 +754,9 @@ var PANEL_ROWS = [];   // filas cargadas, para prellenar los formularios de tare
 
 function loadPanel() {
   var container = document.getElementById('panelContainer');
+  // Viniendo de la campanita: se abre buscando a esa persona (solo esta vez).
+  var filtro = FILTRO_PANEL;
+  FILTRO_PANEL = '';
   document.getElementById('buscadorPanel').value = '';
   container.innerHTML =
     '<div class="card text-center" style="color:#2563eb;border:1px solid #bfdbfe;background:#eff6ff;font-weight:600;">⏳ Cargando asistencia de hoy...</div>';
@@ -669,8 +772,13 @@ function loadPanel() {
         return;
       }
       marcarPanel(true);
+      if (res.panelSucursales) PANEL_SUCURSALES = res.panelSucursales;
       PANEL_ROWS = res.rows || [];
       renderPanel(PANEL_ROWS, res.panelSucursales || []);
+      if (filtro) {
+        document.getElementById('buscadorPanel').value = filtro.toLowerCase();
+        filtrarPanel();
+      }
     })
     .catch(function () {
       container.innerHTML =
@@ -909,6 +1017,278 @@ function filtrarPanel() {
     var n = c.querySelector('.pc-name').textContent.toLowerCase();
     c.style.display = n.includes(q) ? 'block' : 'none';
   });
+}
+
+// ============================================================
+// CAMPANITA — quién NO pasó su QR de entrada y ya lleva más de 30 min desde su hora de entrada (Horarios).
+// Lo decide el servidor (GET /api/qr/alertas, con las mismas reglas del QR: día libre, feriado, permisos, candado del
+// contrato). La app pregunta al entrar, justo cuando vence la próxima tolerancia y, como máximo, cada 5 min; con la pantalla
+// apagada no pregunta. Al marcar una ENTRADA aquí, esa persona sale de la lista al instante.
+// ============================================================
+var ALERTAS           = [];     // las del servidor
+var ALERTAS_RECIBIDO  = 0;      // Date.now() de la última respuesta: el retraso se sigue contando desde ahí
+var ALERTAS_ESTADO    = '';     // '' · 'ok' · 'error' · 'vencida'
+var ALERTAS_TIMER     = null;
+var ALERTAS_CARGANDO  = false;
+var ALERTAS_PENDIENTE = false;  // tocaba preguntar con la pantalla apagada
+var ALERTAS_TOL       = 30;
+var ALERTAS_MULTI     = false;  // varias sucursales: cada alerta dice la suya
+var ALERTAS_VISTAS    = 0;      // cuántas había: si suben, la campanita se mueve
+var ALERTAS_RELOJ     = null;   // con la ventana abierta, los minutos avanzan solos
+
+var IC_RELOJ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+var IC_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+var IC_LOCK  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+var IC_WIFI  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 14 0"/><path d="m2 2 20 20"/></svg>';
+
+function iniciarAlertas() {
+  detenerAlertas();
+  cargarAlertas(false);
+}
+
+function detenerAlertas() {
+  clearTimeout(ALERTAS_TIMER);
+  ALERTAS_TIMER     = null;
+  ALERTAS           = [];
+  ALERTAS_ESTADO    = '';
+  ALERTAS_RECIBIDO  = 0;
+  ALERTAS_VISTAS    = 0;
+  ALERTAS_PENDIENTE = false;
+  cerrarAlertas();
+  pintarCampanita();
+}
+
+function programarAlertas(minutos) {
+  clearTimeout(ALERTAS_TIMER);
+  var ms = Math.max(20000, Math.round(minutos * 60000));
+  ALERTAS_TIMER = setTimeout(function () {
+    if (!TOKEN) return;
+    if (document.hidden) { ALERTAS_PENDIENTE = true; return; }
+    cargarAlertas(false);
+  }, ms);
+}
+
+// Al volver a la app (pantalla encendida, otra pestaña): si tocaba o ya pasó un rato, pregunta enseguida.
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden || !TOKEN || ALERTAS_ESTADO === 'vencida') return;
+  if (ALERTAS_PENDIENTE || Date.now() - ALERTAS_RECIBIDO > 60000) cargarAlertas(false);
+});
+
+function cargarAlertas(aMano) {
+  if (!TOKEN || ALERTAS_CARGANDO) return;
+  var token = TOKEN;
+  ALERTAS_CARGANDO  = true;
+  ALERTAS_PENDIENTE = false;
+  var btn = document.getElementById('apRefresh');
+  btn.classList.add('girando');
+
+  fetch(API + '/alertas?sucursalNombre=' + encodeURIComponent(SUCURSALES_PARAM) + '&apiKey=' + API_KEY,
+        { headers: authHeaders() })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (token !== TOKEN) return;            // se cerró la sesión mientras tanto
+      if (res && res.sesionVencida) {
+        // No se cierra el escáner: solo se deja de avisar hasta que vuelva a ingresar.
+        clearTimeout(ALERTAS_TIMER);
+        ALERTAS = []; ALERTAS_ESTADO = 'vencida';
+        pintarCampanita(); pintarAlertas();
+        return;
+      }
+      if (!res || !res.ok) throw new Error((res && res.message) || 'Error');
+      ALERTAS          = res.alertas || [];
+      ALERTAS_RECIBIDO = Date.now();
+      ALERTAS_ESTADO   = 'ok';
+      ALERTAS_TOL      = res.tolerancia || 30;
+      ALERTAS_MULTI    = (res.sucursales || []).length > 1;
+      pintarCampanita(); pintarAlertas();
+      // La próxima: cuando vence la siguiente tolerancia (unos segundos después) o en 5 min, lo que llegue antes.
+      var espera = res.refrescoMin || 5;
+      if (res.proximaEnMin != null) espera = Math.min(espera, res.proximaEnMin + 0.25);
+      programarAlertas(espera);
+    })
+    .catch(function () {
+      if (token !== TOKEN) return;
+      // Sin internet o el servidor ocupado: se queda con la última lista y vuelve a probar en 2 min.
+      if (ALERTAS_ESTADO !== 'ok') ALERTAS_ESTADO = 'error';
+      pintarCampanita(); pintarAlertas();
+      if (aMano) mostrarErrorAlertas();
+      programarAlertas(2);
+    })
+    .then(function () {
+      ALERTAS_CARGANDO = false;
+      btn.classList.remove('girando');
+    });
+}
+
+function mostrarErrorAlertas() {
+  var el = document.getElementById('apActualizado');
+  el.textContent = 'Sin conexión · reintentando';
+  el.style.color = '#dc2626';
+}
+
+// Minutos que lleva, contando lo que pasó desde la última respuesta.
+function retrasoDe(a) {
+  return a.retrasoMin + Math.max(0, Math.floor((Date.now() - ALERTAS_RECIBIDO) / 60000));
+}
+
+function textoRetraso(min) {
+  if (min < 60) return min + ' min';
+  var h = Math.floor(min / 60), m = min % 60;
+  return h + ' h' + (m ? ' ' + String(m).padStart(2, '0') + ' min' : '');
+}
+
+function iniciales(nombre) {
+  var p = String(nombre || '').trim().split(/\s+/);
+  return ((p[0] || '').charAt(0) + (p[1] || '').charAt(0)).toUpperCase() || '?';
+}
+
+function normNombre(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toUpperCase();
+}
+
+function pintarCampanita() {
+  var n     = ALERTAS.length;
+  var bell  = document.getElementById('bellBtn');
+  var badge = document.getElementById('bellBadge');
+  var dot   = document.getElementById('bellDot');
+  bell.classList.toggle('con-alertas', n > 0);
+  bell.setAttribute('aria-label', n ? n + (n === 1 ? ' colaborador' : ' colaboradores') + ' sin marcar entrada' : 'Alertas de entrada');
+  if (n > 0) {
+    var texto = n > 99 ? '99+' : String(n);
+    if (badge.textContent !== texto || !badge.classList.contains('show')) {
+      badge.classList.remove('show'); void badge.offsetWidth;   // reinicia la animación
+      badge.textContent = texto;
+      badge.classList.add('show');
+    }
+  } else {
+    badge.classList.remove('show');
+    badge.textContent = '';
+  }
+  // Punto gris: no se pudo consultar (sin internet o sesión vencida).
+  dot.classList.toggle('show', n === 0 && (ALERTAS_ESTADO === 'error' || ALERTAS_ESTADO === 'vencida'));
+  if (n > ALERTAS_VISTAS) {
+    bell.classList.remove('ring'); void bell.offsetWidth;
+    bell.classList.add('ring');
+  }
+  ALERTAS_VISTAS = n;
+}
+
+function pintarAlertas() {
+  var lista = document.getElementById('apList');
+  var count = document.getElementById('apCount');
+  var ico   = document.getElementById('apIco');
+  var act   = document.getElementById('apActualizado');
+  var n     = ALERTAS.length;
+  var todoBien = n === 0 && ALERTAS_ESTADO === 'ok';
+
+  document.getElementById('apSub').textContent = 'Pasaron ' + ALERTAS_TOL + ' min de su hora de entrada';
+  count.style.display = n ? 'inline-block' : 'none';
+  count.textContent   = n;
+  ico.classList.toggle('ok', todoBien);
+  ico.innerHTML = todoBien ? IC_CHECK : IC_RELOJ;
+  act.style.color = '';
+  act.textContent = ALERTAS_RECIBIDO
+    ? 'Actualizado ' + new Date(ALERTAS_RECIBIDO).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    : 'Consultando…';
+
+  if (ALERTAS_ESTADO === 'vencida') {
+    lista.innerHTML =
+      '<div class="ap-empty"><div class="ap-empty-ico lock">' + IC_LOCK + '</div>' +
+      '<div class="ap-empty-t">Tu sesión venció</div>' +
+      '<p class="ap-empty-p">El escáner sigue funcionando. Para volver a ver las alertas, ingresa otra vez con tu usuario y PIN.</p>' +
+      '<button class="ap-go" onclick="salirSinPreguntar(\'Ingresa de nuevo para ver las alertas.\')">Volver a ingresar</button></div>';
+    act.textContent = '—';
+    return;
+  }
+  if (n === 0) {
+    lista.innerHTML = ALERTAS_ESTADO === 'error'
+      ? '<div class="ap-empty"><div class="ap-empty-ico lock">' + IC_WIFI + '</div>' +
+        '<div class="ap-empty-t">No se pudo consultar</div>' +
+        '<p class="ap-empty-p">Revisa la conexión. Se vuelve a intentar solo en unos minutos.</p>' +
+        '<button class="ap-go" onclick="cargarAlertas(true)">Reintentar ahora</button></div>'
+      : todoBien
+        ? '<div class="ap-empty"><div class="ap-empty-ico">' + IC_CHECK + '</div>' +
+          '<div class="ap-empty-t">Todos marcaron su entrada</div>' +
+          '<p class="ap-empty-p">Aquí aparece quien no pase su QR ' + ALERTAS_TOL + ' min después de su hora de entrada (Horarios).</p></div>'
+        : '<div class="ap-empty"><p class="ap-empty-p">Consultando…</p></div>';
+    return;
+  }
+
+  var conPanel = {};
+  PANEL_SUCURSALES.forEach(function (s) { conPanel[normNombre(s)] = true; });
+  lista.innerHTML = ALERTAS.map(function (a, i) {
+    var min = retrasoDe(a);
+    var sev = min >= 60 ? 'alto' : 'medio';
+    var msg = a.permiso
+      ? 'No pasó su QR · su permiso (' + esc(a.permiso) + ') ya terminó'
+      : 'No pasó su QR de entrada';
+    // Con el Panel Hoy de su sucursal habilitado, tocar la fila lo abre buscando a esa persona.
+    var irPanel = PANEL_HABILITADO && conPanel[normNombre(a.sucursal)];
+    return '<div class="ap-item' + (irPanel ? ' clic" role="button" tabindex="0" title="Ver en Panel Hoy" onclick="verEnPanel(' + i + ')' : '') + '">' +
+      '<div class="ap-av ' + sev + '">' + esc(iniciales(a.nombre)) + '</div>' +
+      '<div class="ap-body">' +
+        '<div class="ap-name">' + esc(a.nombre) + '</div>' +
+        '<div class="ap-msg">' + msg + '</div>' +
+        '<div class="ap-chips">' +
+          '<span class="ap-chip">' + IC_RELOJ + 'Entrada ' + esc(a.entrada) + '</span>' +
+          '<span class="ap-chip ' + sev + '">+' + textoRetraso(min) + '</span>' +
+          (ALERTAS_MULTI && a.sucursal ? '<span class="ap-chip suc">' + esc(a.sucursal) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+      (irPanel ? '<span class="ap-chev" aria-hidden="true">›</span>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function toggleAlertas() {
+  if (document.getElementById('alertasPop').classList.contains('open')) cerrarAlertas();
+  else abrirAlertas();
+}
+
+function abrirAlertas() {
+  toggleSidebar(true);
+  pintarAlertas();
+  document.getElementById('alertasPop').classList.add('open');
+  document.getElementById('alertasBackdrop').classList.add('open');
+  document.getElementById('bellBtn').setAttribute('aria-expanded', 'true');
+  // Lo último del servidor al abrir (si la última respuesta tiene más de 30 s).
+  if (ALERTAS_ESTADO !== 'vencida' && Date.now() - ALERTAS_RECIBIDO > 30000) cargarAlertas(false);
+  clearInterval(ALERTAS_RELOJ);
+  ALERTAS_RELOJ = setInterval(pintarAlertas, 30000);
+}
+
+function cerrarAlertas() {
+  document.getElementById('alertasPop').classList.remove('open');
+  document.getElementById('alertasBackdrop').classList.remove('open');
+  document.getElementById('bellBtn').setAttribute('aria-expanded', 'false');
+  clearInterval(ALERTAS_RELOJ);
+  ALERTAS_RELOJ = null;
+}
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') cerrarAlertas();
+});
+
+// Marcó su ENTRADA en este aparato: sale de la lista ya (por su DNI o por su QR).
+function quitarAlertaDe(valor, origen) {
+  if (!ALERTAS.length) return;
+  var v   = String(valor || '').trim();
+  var doc = origen === 'Manual' ? v.replace(/\D/g, '') : ((dbEspejo.byEid[v] || {}).doc || '');
+  var eid = origen === 'Manual' ? '' : v;
+  var antes = ALERTAS.length;
+  ALERTAS = ALERTAS.filter(function (a) {
+    return !((doc && a.dni === doc) || (eid && a.eid === eid));
+  });
+  if (ALERTAS.length !== antes) { pintarCampanita(); pintarAlertas(); }
+}
+
+// Desde la campanita al Panel Hoy, buscando a esa persona (para registrar su tareo: F, permiso…).
+function verEnPanel(i) {
+  var a = ALERTAS[i];
+  if (!a) return;
+  FILTRO_PANEL = a.nombre;
+  cerrarAlertas();
+  switchView('panel');
 }
 
 // ============================================================
